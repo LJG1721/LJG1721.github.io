@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["N7Q6PXBDFA.com.jglee.movie"],
+        "components": [
+          { "/": "/popcornlist/open/*", "comment": "팝콘리스트 공유 링크(모음 ?c= · 팝콘평 ?u=&m=)" }
+        ]
+      }
+    ]
+  }
+}

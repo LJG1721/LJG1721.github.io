@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>팝콘리스트에서 열기</title>
+<meta name="description" content="팝콘리스트 앱에서 모음 · 팝콘평을 열어요.">
+<meta property="og:title" content="팝콘리스트">
+<meta property="og:description" content="영화 · 드라마 모음과 팝콘평을 팝콘리스트 앱에서 확인해 보세요.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .buttons { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .btn {
+    display: block; text-align: center; padding: 14px 16px; border-radius: 999px;
+    font-weight: 700; text-decoration: none; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink);
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.disabled { color: var(--muted); pointer-events: none; }
+  .code { font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+<!--
+  팝콘리스트 공유 링크(2026-12-07). 앱이 공유 문구에 넣는 주소:
+    모음   https://ljg1721.github.io/popcornlist/open/?c=공유코드
+    팝콘평 https://ljg1721.github.io/popcornlist/open/?u=쓴사람ID&m=영화ID
+  앱이 있으면 iOS 유니버설 링크(/.well-known/apple-app-site-association) · 안드로이드 앱 링크(assetlinks.json)로
+  이 페이지를 거치지 않고 바로 앱이 열린다. 여기까지 왔으면(앱이 없거나 앱 링크가 안 된 경우)
+  안드로이드는 앱(intent, 없으면 Play 스토어)으로 보내고, iPhone 은 '앱에서 열기' · App Store 버튼을 보인다.
+-->
+<div class="wrap">
+  <header>
+    <a class="brand" href="../">팝콘리스트</a>
+    <h1 id="title">팝콘리스트에서 열기</h1>
+    <p class="muted" id="desc">앱에서 열면 바로 볼 수 있어요.</p>
+  </header>
+
+  <div class="card">
+    <div class="buttons">
+      <a class="btn primary" id="open" href="#">앱에서 열기</a>
+      <a class="btn" id="play" href="https://play.google.com/store/apps/details?id=com.ljg.movie_and">Google Play 에서 받기</a>
+      <a class="btn disabled" id="appstore" href="#" aria-disabled="true">App Store · 곧 출시</a>
+    </div>
+  </div>
+
+  <div class="card" id="codeCard" hidden>
+    <p class="muted" style="margin-top:0">앱이 열리지 않으면 앱의 메뉴 &gt; <b>공유 코드로 모음 열기</b>에 아래 코드를 넣어 주세요.</p>
+    <div class="code" id="code"></div>
+  </div>
+
+  <footer>팝콘리스트 · 영화 · 드라마 모음과 팝콘평</footer>
+</div>
+<script>
+(function () {
+  var PACKAGE = "com.ljg.movie_and";
+  var PLAY = "https://play.google.com/store/apps/details?id=" + PACKAGE;
+  // iOS 출시 뒤 App Store 앱 ID 를 넣으면 버튼이 켜진다(예: "6740000000")
+  var APP_STORE_ID = "";
+
+  var params = new URLSearchParams(location.search);
+  var code = params.get("c") || "";
+  var user = params.get("u") || "";
+  var movie = params.get("m") || "";
+  var path = null;
+  if (/^[A-Za-z0-9]{4,12}$/.test(code)) {
+    path = "c/" + code;
+    document.getElementById("title").textContent = "모음을 공유받았어요";
+    document.getElementById("desc").textContent = "팝콘리스트 앱에서 이 모음을 열어 보세요.";
+    document.getElementById("code").textContent = code;
+    document.getElementById("codeCard").hidden = false;
+  } else if (/^[A-Za-z0-9_-]{1,64}$/.test(user) && /^-?[0-9]{1,10}$/.test(movie)) {
+    path = "r/" + encodeURIComponent(user) + "/" + movie;
+    document.getElementById("title").textContent = "팝콘평을 공유받았어요";
+    document.getElementById("desc").textContent = "팝콘리스트 앱에서 이 팝콘평을 열어 보세요.";
+  }
+
+  if (APP_STORE_ID) {
+    var store = document.getElementById("appstore");
+    store.href = "https://apps.apple.com/app/id" + APP_STORE_ID;
+    store.textContent = "App Store 에서 받기";
+    store.classList.remove("disabled");
+    store.removeAttribute("aria-disabled");
+  }
+
+  var open = document.getElementById("open");
+  if (!path) {
+    open.hidden = true;
+    return;
+  }
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  var appUrl = isAndroid
+    // 앱이 없으면 Play 스토어로(크롬 intent)
+    ? "intent://" + path + "#Intent;scheme=popcornlist;package=" + PACKAGE + ";S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end"
+    : "popcornlist://" + path;
+  open.href = appUrl;
+  if (isAndroid) {
+    location.href = appUrl;
+  }
+})();
+</script>
+</body>
+</html>
