@@ -15,9 +15,9 @@
     팝콘평 https://ljg1721.github.io/popcornlist/open/?u=쓴사람ID&m=영화ID
   앱이 깔려 있으면 iOS 유니버설 링크(/.well-known/apple-app-site-association) · 안드로이드 앱 링크(/.well-known/assetlinks.json)로
   이 페이지를 열지 않고 바로 앱이 열린다. 이 페이지까지 왔으면(앱이 없거나 카카오톡 같은 앱 안 브라우저):
-    안드로이드 → 그리기 전에 바로 intent 로 앱, 앱이 없으면 Play 스토어
-    iPhone    → App Store 앱 ID 가 있으면 바로 App Store(출시 전엔 '앱에서 열기' · 곧 출시 화면)
-    PC        → 안내 화면
+    안드로이드 → 화면 없이 바로 intent 로 앱, 앱이 없으면 Play 스토어(intent 를 막으면 1.2초 뒤 Play 스토어)
+    iPhone    → App Store 앱 ID 가 있으면 화면 없이 바로 App Store(출시 전에만 '앱에서 열기' · 곧 출시 화면)
+    PC        → 화면 없이 Play 스토어 웹 페이지
 -->
 <script>
 (function () {
@@ -45,12 +45,19 @@
   window.POPCORN = { path: path, kind: kind, code: code, android: android, ios: ios, play: PLAY, appStore: appStore,
     appUrl: path ? "popcornlist://" + path : "popcornlist://" };
 
+  // 안내 화면은 보이지 않게(바로 앱 · 스토어). iPhone 출시 전에만 아래 화면이 남는다
+  window.POPCORN.redirecting = android || !ios || !!appStore;
   if (android) {
     // 앱이 있으면 앱의 그 화면, 없으면 Play 스토어(크롬 · 삼성 인터넷 · 카카오톡 인앱 브라우저의 intent)
     location.replace("intent://" + path + "#Intent;scheme=popcornlist;package=" + PACKAGE +
       ";S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end");
-  } else if (ios && appStore) {
-    location.replace(appStore);
+    // intent 를 막는 브라우저면 1.2초 뒤에도 이 페이지에 있으니 Play 스토어로(앱이 열렸으면 페이지가 가려져 안 감)
+    setTimeout(function () { if (!document.hidden) { location.replace(PLAY); } }, 1200);
+  } else if (ios) {
+    if (appStore) { location.replace(appStore); }
+  } else {
+    // PC 등: Play 스토어 웹 페이지로
+    location.replace(PLAY);
   }
 })();
 </script>
@@ -93,6 +100,7 @@
 </style>
 </head>
 <body>
+<script>if (window.POPCORN.redirecting) { document.body.style.visibility = "hidden"; }</script>
 <div class="stripe"></div>
 <main>
   <img class="icon" src="icon.png" alt="팝콘리스트 아이콘" width="96" height="96">
